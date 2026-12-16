@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Helium installer for Fedora 44 (Workstation or KDE): Hyprland + Noctalia + the Helium
+# HeliumOS installer for Fedora 44 (Workstation or KDE): Hyprland + Noctalia + the HeliumOS
 # Quickshell bar, lock screen, modes and scripts. Run as your user (it asks for sudo).
 #   ./install.sh          install packages + configs
-#   ./install.sh --sddm   also install the Helium SDDM login theme (KDE spin / SDDM only)
+#   ./install.sh --sddm   also install the HeliumOS SDDM login theme (KDE spin / SDDM only)
 # Existing configs are moved to ~/.local/share/helium/backup-<date>/ first.
 set -euo pipefail
 
@@ -20,7 +20,7 @@ say() { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
 
 [ "$(id -u)" -ne 0 ] || { echo "Run as your normal user, not root." >&2; exit 1; }
 . /etc/os-release
-[ "${ID:-}" = fedora ] || { echo "Helium is made for Fedora (found: ${ID:-unknown})." >&2; exit 1; }
+[ "${ID:-}" = fedora ] || { echo "HeliumOS is made for Fedora (found: ${ID:-unknown})." >&2; exit 1; }
 [ "${VERSION_ID:-0}" -ge 44 ] || echo "Warning: tested on Fedora 44, you have ${VERSION_ID:-?}."
 
 say "Enabling COPR repositories (Hyprland, Quickshell, Ghostty)"
@@ -37,7 +37,7 @@ sudo dnf install -y \
     noctalia quickshell ghostty \
     brightnessctl btop cava jetbrains-mono-fonts \
     grim slurp wl-clipboard jq socat qrencode ImageMagick ffmpeg-free libnotify \
-    dolphin kdialog breeze-icon-theme pam-kwallet python3 curl
+    dolphin kdialog breeze-icon-theme pam-kwallet python3 curl ripgrep fd-find pulseaudio-utils
 
 if ! command -v satty >/dev/null; then
     say "Installing Satty (screenshot editor) from its GitHub release"
@@ -72,7 +72,7 @@ for p in "$here"/plugins/*/; do
     put "plugins/$(basename "$p")" "$HOME/.local/share/noctalia/plugins/$(basename "$p")"
 done
 put assets/voice-2.svg "$HOME/.local/share/helium/voice-2.svg"
-mkdir -p "$HOME/.local/bin" "$HOME/.config/helium" "$HOME/.local/state/helium"
+mkdir -p "$HOME/.local/bin" "$HOME/.config/helium" "$HOME/.local/state/helium" "$HOME/Pictures/Wallpapers/mine"
 for f in "$here"/bin/*; do put "bin/$(basename "$f")" "$HOME/.local/bin/$(basename "$f")"; done
 chmod +x "$HOME"/.local/bin/helium-*
 
@@ -80,7 +80,7 @@ systemctl --user daemon-reload
 systemctl --user enable helium-lock-sleep.service
 
 if [ "$with_sddm" = 1 ]; then
-    say "Installing the Helium SDDM theme"
+    say "Installing the HeliumOS SDDM theme"
     sudo cp -r "$here/sddm/helium" /usr/share/sddm/themes/helium
     printf '[Theme]\nCurrent=helium\n' | sudo tee /etc/sddm.conf.d/helium-theme.conf >/dev/null
 fi
