@@ -1,0 +1,60 @@
+#!/bin/bash
+# Omarchy-style screensaver: a black fullscreen Ghostty on every monitor playing
+# random ttfx effects over ~/.config/helium/screensaver.txt. Any key, or focus
+# leaving it (mouse move/click), closes all of them.
+#   helium-screensaver        start on all monitors (Noctalia idle runs this)
+#   helium-screensaver run    the loop inside each terminal
+# Adapted from omarchy-launch-screensaver / omarchy-screensaver (MIT).
+# ttfx = Omarchy's Rust port of tte: cargo install --git https://github.com/omacom/ttfx --tag <version> --locked
+
+CLASS=helium.screensaver
+TEXT=~/.config/helium/screensaver.txt
+# Locked: the lock screen has its own screensaver (lock-shell.qml); nothing can show over it
+[[ -e ${XDG_RUNTIME_DIR:-/run/user/$UID}/helium-locked && $1 != run ]] && exit 0
+
+if [[ $1 == run ]]; then
+  in_focus() { hyprctl activewindow -j | jq -e ".class == \"$CLASS\"" >/dev/null 2>&1; }
+  stop() {
+    hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null
+    pkill -f "[t]tfx -i $TEXT" 2>/dev/null
+    pkill -f "[c]lass=$CLASS" 2>/dev/null
+    exit 0
+  }
+  trap stop SIGINT SIGTERM SIGHUP SIGQUIT
+  hyprctl eval 'hl.config({ cursor = { invisible = true } })' &>/dev/null
+
+  # The pty starts at 80x24 until the compositor sizes the window; ttfx measures once
+  deadline=$((SECONDS + 2))
+  while ((SECONDS < deadline)) && [[ $(stty size 2>/dev/null) == "24 80" ]]; do sleep 0.02; done
+
+  tty=$(tty) start=$SECONDS
+  while true; do
+    ttfx -i "$TEXT" --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas \
+      --anchor-canvas c --anchor-text c --random-effect --no-eol --no-restore-cursor &
+    while pgrep -t "${tty#/dev/}" -x ttfx >/dev/null; do
+      # focus check waits 3 s: the launcher is still hopping between monitors
+      if read -rn1 -t 1 || { ((SECONDS - start > 3)) && ! in_focus; }; then stop; fi
+    done
+  done
+fi
+
+pgrep -f "[c]lass=$CLASS" >/dev/null && exit 0
+
+focus() { hyprctl dispatch "hl.dsp.focus({ monitor = \"$1\" })" >/dev/null; }
+focused=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
+
+# Listen before spawning so a fast window can't map before we watch for it
+exec {events}< <(socat -U - "UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock")
+wait_window() {
+  local line deadline=$((SECONDS + 5))
+  while ((SECONDS < deadline)) && IFS= read -r -t $((deadline - SECONDS)) -u "$events" line; do
+    [[ $line == openwindow\>\>*,$CLASS,* ]] && return 0
+  done
+}
+
+for m in $(hyprctl monitors -j | jq -r '.[].name'); do
+  focus "$m"
+  hyprctl dispatch "hl.dsp.exec_cmd([[ghostty --gtk-single-instance=false --class=$CLASS --config-file=$HOME/.config/ghostty/screensaver --font-size=18 -e helium-screensaver run]])" >/dev/null
+  wait_window
+done
+focus "$focused"

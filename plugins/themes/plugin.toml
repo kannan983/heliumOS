@@ -1,0 +1,19 @@
+id = "helium/themes"
+name = "Themes"
+version = "1.0.0"
+plugin_api = 22
+author = "helium"
+license = "GPL-3.0"
+icon = "palette"
+description = "Omarchy-style theme carousel: Left/Right to browse, Enter to apply theme + wallpaper (runs helium-theme)."
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 1400
+height = 560
+placement = "floating"
+position = "center"
+open_near_click = false
+keyboard_focus = "exclusive"
+capture_keys = ["Left", "Right", "Return", "KP_Enter", "Home", "End"]

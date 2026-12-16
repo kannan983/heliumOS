@@ -1,0 +1,5 @@
+#!/bin/sh
+# Open a URL as an app window (no tabs or address bar) with your normal Brave logins.
+#   helium-webapp https://claude.ai
+url=$1; shift
+exec setsid brave-browser --password-store=kwallet6 --app="$url" "$@"

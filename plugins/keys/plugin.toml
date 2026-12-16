@@ -1,0 +1,23 @@
+id = "helium/keys"
+name = "Keybindings"
+version = "1.0.0"
+plugin_api = 13
+author = "helium"
+license = "GPL-3.0"
+icon = "keyboard"
+description = "Omarchy-style Hyprland keybinding list. Reads ~/.cache/hypr-keybinds.json, written by hyprland.lua on every load."
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 980
+height = 860
+placement = "floating"
+position = "center"
+open_near_click = false
+keyboard_focus = "exclusive"
+capture_keys = ["Down", "Up", "Page_Down", "Page_Up", "Home", "End"]
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Noctalia post_hook: replace the [theme.custom] table in herdr's config with the
+# one Noctalia just rendered, then reload the running herdr server.
+set -eu
+
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}/herdr/config.toml
+new=${XDG_CACHE_HOME:-$HOME/.cache}/noctalia/herdr-theme.toml
+[ -f "$cfg" ] && [ -f "$new" ] || exit 0
+
+tmp=$(mktemp "$cfg.XXXXXX")
+# Drop the old table (up to the next [header]) and trailing blank lines, then append the new one
+awk '/^\[/ { skip = ($0 == "[theme.custom]") } !skip' "$cfg" \
+    | awk 'NF { for (; n > 0; n--) print ""; print; next } { n++ }' >"$tmp"
+printf '\n' >>"$tmp"
+cat "$new" >>"$tmp"
+mv "$tmp" "$cfg"
+
+herdr server reload-config >/dev/null 2>&1 || true

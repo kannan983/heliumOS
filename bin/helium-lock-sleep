@@ -1,0 +1,14 @@
+#!/bin/bash
+# Lock before the laptop sleeps (Noctalia can't hand its own before-sleep lock to helium-lock).
+# Holds a logind "delay" inhibitor; when logind announces sleep (PrepareForSleep true) it locks,
+# waits until the lock is secure, then releases the inhibitor so the sleep goes on; on resume
+# (PrepareForSleep false) it takes the inhibitor again. Runs as helium-lock-sleep.service.
+inh=""
+take() { systemd-inhibit --what=sleep --mode=delay --who=helium-lock --why="Lock the screen before sleep" sleep infinity & inh=$!; }
+take
+while read -r line; do
+    case $line in
+        *PrepareForSleep*true*)  helium-lock --wait; [[ -n $inh ]] && kill "$inh" 2>/dev/null; inh="" ;;
+        *PrepareForSleep*false*) [[ -z $inh ]] && take ;;
+    esac
+done < <(gdbus monitor --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1)

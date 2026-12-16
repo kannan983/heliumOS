@@ -1,0 +1,26 @@
+#!/bin/bash
+# Lock the session with the helium lock screen (~/.config/quickshell/helium/lock-shell.qml).
+#   helium-lock          lock (does nothing if already locked)
+#   helium-lock --wait   lock and return once the screen is really locked (used before sleep)
+# Started through Hyprland so it gets the session's display from any caller (Noctalia, systemd).
+QML="$HOME/.config/quickshell/helium/lock-shell.qml"
+FLAG="${XDG_RUNTIME_DIR:-/run/user/$UID}/helium-locked"
+export HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -t "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1)}"
+
+# A lock process older than 10 s that never locked (no flag) is dead weight: it made every
+# later helium-lock do nothing (found 2026-11-08 and 11-15, 12-15 h old). Kill it and lock again.
+for pid in $(pgrep -xf "qs -p $QML"); do
+    if [[ ! -e $FLAG ]] && (( $(ps -o etimes= -p "$pid" || echo 0) > 10 )); then
+        kill "$pid"; sleep 0.3
+    fi
+done
+if ! pgrep -xf "qs -p $QML" >/dev/null; then
+    rm -f "$FLAG"                                   # stale from a crash
+    pkill -x ttfx 2>/dev/null                       # no terminal screensaver behind the lock
+    pkill -f '[c]lass=helium.screensaver' 2>/dev/null
+    hyprctl dispatch "hl.dsp.exec_cmd([[qs -p $QML]])" >/dev/null
+fi
+if [[ ${1:-} == --wait ]]; then
+    for _ in $(seq 40); do [[ -e $FLAG ]] && exit 0; sleep 0.1; done
+    exit 1
+fi

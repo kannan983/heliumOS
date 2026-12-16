@@ -1,0 +1,16 @@
+#!/bin/sh
+# The Quickshell audio orb, separate from the bar:  helium-orb start | stop | restart
+# Started through Hyprland, so it gets the session's display even from a terminal whose
+# environment is stale (e.g. herdr started under KDE).
+ORB="$HOME/.config/quickshell/helium/orb-shell.qml"
+running() { pgrep -xf "qs -p $ORB" >/dev/null; }
+launch() {
+    sig=$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1)
+    HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl dispatch "hl.dsp.exec_cmd([[qs -p $ORB]])" >/dev/null
+}
+case "${1:-restart}" in
+    stop)    pkill -xf "qs -p $ORB" ;;
+    start)   running || launch ;;
+    restart) pkill -xf "qs -p $ORB"; sleep 1; launch ;;
+    *) echo "usage: helium-orb start|stop|restart" >&2; exit 1 ;;
+esac

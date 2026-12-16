@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Convert Omarchy themes into Noctalia palettes and copy their wallpapers.
+
+  helium-import-omarchy-themes [path/to/omarchy/themes]
+
+Writes ~/.config/noctalia/palettes/omarchy-<name>.json and
+~/Pictures/Wallpapers/omarchy/<name>/, and picker thumbnails to
+~/.local/share/helium/theme-previews/<name>.png. Safe to re-run (overwrites).
+Terminal colors follow Omarchy's own ghostty template mapping.
+"""
+import json
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+src = Path(sys.argv[1] if len(sys.argv) > 1 else "~/.cache/helium/omarchy/themes").expanduser()
+palettes = Path("~/.config/noctalia/palettes").expanduser()
+walls = Path("~/Pictures/Wallpapers/omarchy").expanduser()
+previews = Path("~/.local/share/helium/theme-previews").expanduser()
+palettes.mkdir(parents=True, exist_ok=True)
+previews.mkdir(parents=True, exist_ok=True)
+
+for theme in sorted(p for p in src.iterdir() if (p / "colors.toml").is_file()):
+    c = tomllib.loads((theme / "colors.toml").read_text())
+    bg, fg = c["background"], c["foreground"]
+    variant = {
+        "mPrimary": c["accent"], "mOnPrimary": bg,
+        "mSecondary": c["cyan"], "mOnSecondary": bg,
+        "mTertiary": c["magenta"], "mOnTertiary": bg,
+        "mError": c["red"], "mOnError": bg,
+        "mSurface": bg, "mOnSurface": fg,
+        "mSurfaceVariant": c["lighter_background"], "mOnSurfaceVariant": c["light_foreground"],
+        "mOutline": c["muted"], "mShadow": c["darker_background"],
+        "mHover": c["selection"], "mOnHover": fg,
+        "terminal": {
+            "background": bg, "foreground": fg,
+            "cursor": c["bright_foreground"], "cursorText": bg,
+            "selectionBg": c.get("selection_background", c["selection"]),
+            "selectionFg": c.get("selection_foreground", fg),
+            "normal": {k: c[k] for k in ("red", "green", "yellow", "blue", "magenta", "cyan")}
+                      | {"black": bg, "white": fg},
+            "bright": {k: c["bright_" + k] for k in ("red", "green", "yellow", "blue", "magenta", "cyan")}
+                      | {"black": c["muted"], "white": c["bright_foreground"]},
+        },
+    }
+    # One palette per theme: light themes are light in both modes and vice versa
+    out = {"dark": variant, "light": variant, "omarchyMode": c.get("mode", "dark")}
+    (palettes / f"omarchy-{theme.name}.json").write_text(json.dumps(out, indent=2) + "\n")
+
+    if (theme / "backgrounds").is_dir():
+        dest = walls / theme.name
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(theme / "backgrounds", dest)
+    # Thumbnail for the theme picker panel (helium/themes)
+    if (theme / "preview.png").is_file():
+        subprocess.run(["magick", theme / "preview.png", "-resize", "480x", previews / f"{theme.name}.png"], check=True)
+    print(f"omarchy-{theme.name}")

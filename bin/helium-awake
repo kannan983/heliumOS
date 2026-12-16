@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Keep awake (Noctalia caffeine) with a state the bar can show: Noctalia can't report it.
+# helium-awake [toggle|on|off|status]   State: $XDG_RUNTIME_DIR/helium/awake ("1"/"0"; gone after reboot,
+# like Noctalia's own caffeine). helium-restart shell resets it to 0.
+f=$XDG_RUNTIME_DIR/helium/awake
+mkdir -p "${f%/*}"
+cur=$(cat "$f" 2>/dev/null || echo 0)
+case ${1:-toggle} in
+  toggle) [[ $cur == 1 ]] && want=0 || want=1 ;;
+  on) want=1 ;;
+  off) want=0 ;;
+  status) echo "$cur"; exit ;;
+  *) echo "usage: helium-awake [toggle|on|off|status]" >&2; exit 2 ;;
+esac
+if [[ $want == 1 ]]; then noctalia msg caffeine-enable >/dev/null; else noctalia msg caffeine-disable >/dev/null; fi
+echo "$want" >"$f"

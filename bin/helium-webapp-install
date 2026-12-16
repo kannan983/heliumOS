@@ -1,0 +1,67 @@
+#!/bin/bash
+# Add a web app to the launcher (Super+Space). Port of omarchy-webapp-install.
+#   helium-webapp-install <Name> <url> [icon: file, image URL or icon name]
+# Without an icon, the site's own icon is fetched. Remove with helium-webapp-remove <Name>.
+set -e
+
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+APP_DIR="$HOME/.local/share/applications"
+
+name=$1 url=$2 icon_ref=$3
+[[ -n $name && -n $url ]] || { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[[ $name == */* || $name =~ [[:cntrl:]] ]] && { echo "Name can't contain '/' or control characters: $name" >&2; exit 1; }
+[[ $url =~ ^[a-zA-Z][a-zA-Z0-9+.-]*: ]] || url="https://$url"
+[[ ${url,,} =~ ^https?://[^[:space:]\"\`\$\\%]+$ ]] || { echo "URL must be http(s), without spaces or quotes: $url" >&2; exit 1; }
+
+icon=$(tr '[:upper:]' '[:lower:]' <<<"$name" | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//')
+# Brave names an --app window brave-<host>__<path with / as _>-<profile>
+rest=${url#*://}; host=${rest%%/*}; path=${rest#"$host"}; path=${path#/}
+class="brave-${host}__${path//\//_}-Default"
+
+download() { curl -fsSL --max-time 10 -o "$2" "$1" 2>/dev/null && [[ -s $2 && $(file -b --mime-type "$2") == image/* ]]; }
+site_icon() {   # the site's apple-touch-icon, then /apple-touch-icon.png, then Google's favicon service
+    local origin page href
+    origin=$(sed -E 's|^(https?://[^/]+).*|\1|' <<<"$url")
+    page=$(curl -fsSL --max-time 5 "$url" 2>/dev/null | head -c 100000 | tr '\n' ' ')
+    href=$(rg -o -i "<link[^>]*rel=[\"'][^\"']*apple-touch-icon[^\"']*[\"'][^>]*>" <<<"$page" | rg -o -i "href=[\"'][^\"']+" | head -1 | sed -E "s/^href=[\"']//") || true
+    case $href in
+        http://*|https://*) ;;
+        //*) href="https:$href" ;;
+        /*) href="$origin$href" ;;
+        ?*) href="$origin/$href" ;;
+    esac
+    { [[ -n $href ]] && download "$href" "$1"; } || download "$origin/apple-touch-icon.png" "$1" ||
+        download "https://www.google.com/s2/favicons?domain=$host&sz=256" "$1"
+}
+
+mkdir -p "$ICON_DIR" "$APP_DIR"
+if [[ -z $icon_ref ]]; then
+    site_icon "$ICON_DIR/$icon.png" || { echo "Couldn't fetch an icon; pass one as the 3rd argument" >&2; exit 1; }
+elif [[ $icon_ref =~ ^https?:// ]]; then
+    download "$icon_ref" "$ICON_DIR/$icon.png" || { echo "Icon download failed: $icon_ref" >&2; exit 1; }
+elif [[ -f $icon_ref ]]; then
+    cp "$icon_ref" "$ICON_DIR/$icon.${icon_ref##*.}"
+else
+    icon=$icon_ref    # an icon theme name, e.g. web-browser
+fi
+gtk-update-icon-cache -q "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
+
+# Write outside the watched folder, move it in in one step, then touch it: Noctalia re-reads the
+# folder on create/change (a half-written file would hide the app) but ignores a plain move.
+tmp=$(mktemp "$HOME/.local/share/.helium-webapp.XXXXXX")
+cat >"$tmp" <<EOF
+[Desktop Entry]
+Type=Application
+Name=$name
+Comment=$name web app
+Exec=helium-webapp "$url"
+Icon=$icon
+StartupWMClass=$class
+StartupNotify=true
+Terminal=false
+X-Helium-Webapp=true
+EOF
+chmod 644 "$tmp"
+mv "$tmp" "$APP_DIR/$name.desktop"
+touch "$APP_DIR/$name.desktop"
+echo "Added $name (window class $class). Find it with Super+Space."

@@ -1,0 +1,26 @@
+id = "helium/agents"
+name = "Agents"
+version = "1.0.0"
+plugin_api = 31
+author = "helium"
+license = "GPL-3.0"
+icon = "robot"
+description = "AI coding-agent limits and token usage (Claude Code, Codex), Omarchy-style. Data: helium-agent-usage -> ~/.local/state/helium/agents/*.json"
+dependencies = ["python3", "jq"]
+
+[[service]]
+id = "data"
+entry = "service.luau"
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 560
+height = 720
+placement = "attached"
+position = "auto"
+open_near_click = true

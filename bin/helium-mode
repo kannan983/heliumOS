@@ -1,0 +1,42 @@
+#!/bin/bash
+# The look of a mode. Hyprland's mode switch (Super+F1/F2/F3) calls it after showing the
+# mode's workspaces:
+#   helium-mode <new> <old> <scheme> <wallpaper> <orb palette> <dnd on|off>
+# scheme / wallpaper "-" = keep. Each mode's look (colours + wallpaper per screen) is saved when
+# you leave it and comes back with it, so a theme you pick inside a mode sticks to that mode.
+# Switch from a terminal: hyprctl eval 'helium.mode("devops")'
+LOOK="${XDG_STATE_HOME:-$HOME/.local/state}/helium/mode-look"
+new=$1 old=$2 scheme=$3 wall=$4 orb=$5 dnd=$6
+[[ -n $dnd ]] || { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+mkdir -p "$LOOK"
+
+# One at a time: a quick F2 F3 must save the DevOps look only after it was applied
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/helium-mode.lock"
+flock 9
+
+noctalia msg notification-dnd-set "$dnd" >/dev/null &
+helium-qs orb palette "$orb" >/dev/null 2>&1 &
+
+# remember the mode we're leaving
+{
+    noctalia msg color-scheme-get
+    for o in $(hyprctl monitors -j | jq -r '.[].name'); do echo "$o $(noctalia msg wallpaper-get "$o")"; done
+} > "$LOOK/$old.tmp" && mv "$LOOK/$old.tmp" "$LOOK/$old"
+
+set_scheme() {   # <source> <name>; re-selecting the active one doesn't re-read it, so step off first
+    [[ "$(noctalia msg color-scheme-get)" == "$1 $2" ]] && return
+    noctalia msg color-scheme-set "$1" "$2" >/dev/null
+    noctalia msg theme-mode-set dark >/dev/null
+}
+
+if [[ -s $LOOK/$new ]]; then
+    read -r src id < "$LOOK/$new"
+    set_scheme "$src" "$id"
+    tail -n +2 "$LOOK/$new" | while read -r o path; do
+        [[ -f $path ]] && noctalia msg wallpaper-set "$o" "$path" >/dev/null
+    done
+else
+    [[ $scheme != - ]] && set_scheme custom "$scheme"
+    [[ $wall != - && -f $wall ]] && noctalia msg wallpaper-set "$wall" >/dev/null
+fi
+wait

@@ -1,0 +1,31 @@
+# AI tool folders and notes
+.claude/
+.moai/
+.serena/
+memory/
+# deps / build
+node_modules/
+.venv/
+venv/
+__pycache__/
+dist/
+build/
+.astro/
+target/
+# large media / models / data
+*.mp4
+*.mkv
+*.mov
+*.gguf
+*.safetensors
+*.pth
+*.bin
+*.onnx
+*.iso
+*.sql
+*.dump
+# secrets
+.env
+.env.*
+*.pem
+*.key

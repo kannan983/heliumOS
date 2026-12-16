@@ -1,0 +1,215 @@
+# Noctalia 5.2 config: only settings that differ from the defaults.
+# Full list of defaults: https://github.com/noctalia-dev/noctalia/blob/v5.2.0/example.toml
+# Changes made in Noctalia's Settings window go to ~/.local/state/noctalia/settings.toml
+# and override this file.
+
+[shell]
+font_family = "Inter"
+corner_radius_scale = 0.95
+polkit_agent = true            # password prompts for admin actions, themed like the shell
+
+[shell.panel]
+transparency_mode = "glass"    # translucent panels (Hyprland blurs behind them)
+
+# Power menu (Super+Escape): same 5 buttons as default, but logout/reboot/shutdown
+# close all windows first (~/.local/bin/helium-session) so apps save their state.
+[[shell.session.actions]]
+action = "lock"
+command = "helium-lock"          # our lock screen (~/.config/quickshell/helium/lock-shell.qml)
+shortcut = "1"
+
+[[shell.session.actions]]
+action = "logout"
+command = "helium-session logout"
+shortcut = "2"
+
+[[shell.session.actions]]
+action = "lock_and_suspend"
+command = "helium-lock --wait; systemctl suspend"
+shortcut = "3"
+
+[[shell.session.actions]]
+action = "reboot"
+command = "helium-session reboot"
+shortcut = "4"
+
+[[shell.session.actions]]
+action = "shutdown"
+command = "helium-session poweroff"
+shortcut = "5"
+variant = "destructive"
+
+[theme]
+mode = "dark"
+source = "wallpaper"           # colors come from the wallpaper
+wallpaper_scheme = "m3-content"
+pure_black_dark = true         # pure black surfaces
+builtin = "Tokyo-Night"        # used only if source = "builtin"
+
+[theme.templates]
+# Hyprland borders, Ghostty and btop follow the theme. Ghostty/btop configs are
+# shared with KDE, so the terminal looks the same there. GTK/Qt/KDE stay untouched.
+builtin_ids = ["hyprland", "ghostty", "btop"]
+enable_community_templates = false
+
+# Our own templates: ~/.config/noctalia/templates/
+[theme.templates.user.claude]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/claude.json"
+output_path = "$HOME/.claude/themes/noctalia.json"   # Claude Code theme (skip if you don't use it)
+
+[theme.templates.user.orb]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/orb.json"
+output_path = "$XDG_CACHE_HOME/noctalia/orb-colors.json"   # read by the Quickshell orb (~/.config/quickshell/helium)
+
+[theme.templates.user.nvim]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/nvim.lua"
+output_path = "$XDG_CONFIG_HOME/nvim/lua/plugins/noctalia-theme.lua"
+
+[theme.templates.user.herdr]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/herdr.toml"
+output_path = "$XDG_CACHE_HOME/noctalia/herdr-theme.toml"
+post_hook   = "helium-herdr-theme"
+
+[wallpaper]
+directory = "/usr/share/backgrounds"
+
+[wallpaper.default]
+path = "/usr/share/backgrounds/f44/default/f44-01-night.jxl"
+
+[location]
+address = "London"              # weather: your city
+
+[weather]
+enabled = true
+
+[calendar]
+enabled = true
+
+[brightness]
+enable_ddcutil = false          # external-monitor brightness over DDC: turn on if your monitor supports it
+
+[notification]
+background_opacity = 0.9
+
+[osd]
+position = "bottom_center"
+background_opacity = 0.9
+
+[lockscreen]
+blurred_desktop = true
+lock_before_suspend = false     # helium-lock-sleep.service locks with our lock screen instead
+
+# Work laptop: lock after 10 min idle, screen off after 11 min
+[idle.behavior.lock]
+timeout = 900
+command = "helium-lock"
+enabled = true
+
+# Omarchy-style screensaver before the lock (helium-screensaver)
+[idle.behavior.screensaver]
+timeout = 300
+command = "helium-screensaver"
+enabled = true
+
+# Laptop panel only: some monitors get stuck in standby when their signal is cut,
+# so external screens stay on showing the black lock screen.
+[idle.behavior.screen-off]
+timeout = 960
+command = "hyprctl dispatch 'hl.dsp.dpms({ action = \"off\", monitor = \"eDP-1\" })'"
+resume_command = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\", monitor = \"eDP-1\" })'"
+enabled = true
+
+[bar.main]
+enabled = false                 # our Quickshell bar (~/.config/quickshell/helium) replaces it
+position = "top"
+# Floating, rounded bar with bigger widgets and text
+thickness = 44
+scale = 1.25                    # icons + text in every widget
+widget_spacing = 10
+padding = 16
+background_opacity = 0.85
+radius = 12
+margin_ends = 12                # gap at the left/right ends
+margin_edge = 8                 # gap above the bar
+capsule = true
+capsule_opacity = 0.6
+
+# Omarchy-style: launcher + workspaces | clock (click = calendar) + weather | tray + system
+start  = ["launcher", "workspaces"]
+center = ["clock", "world-clock", "weather"]
+end    = ["updates", "agents", "tray", "notifications", "bluetooth", "tailscale", "speedtest", "dns", "network", "volume", "brightness", "battery", "control-center", "session"]
+
+# Laptop screen (1440 px wide at 1.33 scale): slightly smaller so everything fits
+[bar.main.monitor.laptop]
+match = "eDP-1"
+scale = 1.05
+widget_spacing = 6
+
+[widget.clock]
+format = "{:%A %B %-d %Y  %-I:%M %p}"   # Friday October 2 2026  12:23 PM
+
+[widget.clock.actions]
+left = "panel-toggle helium/calendar:panel"   # our Omarchy-style calendar instead of the built-in one
+
+[widget.network]
+show_label = false              # Wi-Fi icon only, no network name
+
+[widget.launcher]
+# Tabler icon (MIT, tabler-icons), tinted to the bar color
+custom_image = "$HOME/.local/share/helium/voice-2.svg"
+custom_image_colorize = true
+
+[widget.notifications]
+hide_when_no_unread = true
+
+[widget.workspaces]
+style = "regular"
+show_labels = true              # numbers inside the pills
+labels_only_when_occupied = false
+
+[widget.agents]
+type = "helium/agents:widget"
+
+[widget.tailscale]
+type = "helium/tailscale:widget"          # click = tailscale up/down
+
+[widget.updates]
+type = "strob3/dnf-updater:widget"      # dnf + flatpak count; hidden when nothing to update
+
+[widget.speedtest]
+type = "nilsonlinux/speedtest-meter:speedtest-widget"   # icon only; click = run a speed test
+
+[widget.dns]
+type = "nightwatch75/dns-switcher:dns-switcher"          # click = pick a DNS server
+show_label = false                                       # icon only, no "Default (ISP)" text
+
+[widget.world-clock]
+type = "helium/worldclock:bar"            # globe icon; click = our elsewhen-style world clock (cities in its panel.luau)
+
+[widget.visualizer]
+type = "audio_visualizer"       # spectrum bars from the speaker output (music, video, calls)
+width = 72
+bands = 20
+mirrored = true
+centered = true
+show_when_idle = true           # always in the bar, flat when silent
+color_1 = "#4eba65"             # green (fixed, ignores the theme)
+color_2 = "#8fd9a0"
+
+[widget.weather]
+show_condition = false          # icon + temperature only
+
+[plugins]
+enabled = ["helium/keys", "helium/agents", "helium/themes", "helium/walls"]   # agents: its service collects usage for the Quickshell agent icon
+auto_update = "official"        # community plugins only update when we choose
+
+[plugin_settings."strob3/dnf-updater"]
+show_widget_when_clean = false  # Omarchy-style: icon only appears when updates exist
+
+# Modes: DevOps/Hacking turn on Do Not Disturb (helium-mode); these senders still get through
+[notification.filter.mode-herdr]
+match = "herdr"
+bypass_dnd = true
+
+[audio]
+enable_overdrive = true

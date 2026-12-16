@@ -1,0 +1,26 @@
+#!/bin/sh
+# Screenshots: nothing is written to disk unless you press save in satty.
+#   helium-shot          drag a region -> satty (Enter / copy button = clipboard, Ctrl+S = ~/Pictures/Screenshots)
+#   helium-shot screen   focused monitor -> clipboard
+case "$1" in
+    screen)
+        mon=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
+        grim -o "$mon" - | wl-copy -t image/png &&
+            notify-send -a Screenshot -i camera-photo "Screenshot copied" "$mon"
+        ;;
+    *)
+        pkill -x slurp && { pkill -x hyprpicker; exit 0; }   # second Print press cancels
+        hyprpicker -r -z & freeze=$!                    # freeze the screen so popups/notifications stay
+        sleep 0.15
+        geo=$(slurp -d) || { kill $freeze; exit 0; }    # Esc = cancel
+        grim -g "$geo" /tmp/helium-shot.$$.png            # grabbed from the frozen frame
+        kill $freeze
+        mkdir -p "$HOME/Pictures/Screenshots"
+        satty --filename /tmp/helium-shot.$$.png \
+            --output-filename "$HOME/Pictures/Screenshots/shot-%Y%m%d-%H%M%S.png" \
+            --copy-command wl-copy --early-exit \
+            --actions-on-enter save-to-clipboard,exit --actions-on-escape exit \
+            --initial-tool arrow --floating-hack
+        rm -f /tmp/helium-shot.$$.png                     # /tmp is RAM (tmpfs)
+        ;;
+esac

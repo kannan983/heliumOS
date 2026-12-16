@@ -1,0 +1,42 @@
+#!/bin/sh
+# Switch the desktop theme.
+#   helium-theme list          themes you can pick
+#   helium-theme <name>        an Omarchy theme (colors + its first wallpaper), e.g. helium-theme tokyo-night
+#   helium-theme aether        the saved Aether palette (Aether app removed 2026-10-07)
+#   helium-theme wallpaper     back to colors generated from the current wallpaper
+# Noctalia stores the choice in ~/.local/state/noctalia/settings.toml (its runtime overlay).
+set -eu
+
+palettes=${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/palettes
+walls=$HOME/Pictures/Wallpapers/omarchy
+
+case "${1:-}" in
+    ''|-h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    list)
+        ls "$palettes" | sed -n 's/^omarchy-\(.*\)\.json$/\1/p'
+        [ -f "$palettes/aether.json" ] && echo aether
+        exit 0 ;;
+    wallpaper)
+        noctalia msg color-scheme-set wallpaper m3-content >/dev/null
+        noctalia msg theme-mode-set dark >/dev/null
+        notify-send "Theme" "Colors from wallpaper"
+        exit 0 ;;
+esac
+
+name=$1
+if [ "$name" = aether ]; then
+    id=aether
+    wall=$(ls -t "$HOME"/Pictures/Wallpapers/aether/* 2>/dev/null | head -1 || true)
+else
+    id=omarchy-$name
+    wall=$(ls "$walls/$name"/* 2>/dev/null | head -1 || true)
+fi
+file=$palettes/$id.json
+[ -f "$file" ] || { echo "No theme '$name'. Try: helium-theme list" >&2; exit 1; }
+
+# Re-selecting the active palette doesn't re-read an edited file, so step off it first
+[ "$(noctalia msg color-scheme-get)" = "custom $id" ] && noctalia msg color-scheme-set wallpaper m3-content >/dev/null
+noctalia msg color-scheme-set custom "$id" >/dev/null
+noctalia msg theme-mode-set "$(jq -r '.mode // .omarchyMode // "dark"' "$file")" >/dev/null
+[ -n "$wall" ] && noctalia msg wallpaper-set "$wall" >/dev/null
+notify-send "Theme" "$name"

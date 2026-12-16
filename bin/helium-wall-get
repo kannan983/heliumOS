@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Wallhaven for the wallpaper carousel's Online tab (Noctalia plugin helium/walls). Free API,
+# safe-for-work only, no account.
+#   helium-wall-get search [words]   up to 24 results, at least 1920x1080 (no words = top list);
+#                                  prints "thumb<TAB>id<TAB>name" per result
+#   helium-wall-get get <id>         downloads into ~/Pictures/Wallpapers/mine/, prints the path
+set -euo pipefail
+API=https://wallhaven.cc/api/v1
+T=${XDG_CACHE_HOME:-$HOME/.cache}/helium/wall-online
+MINE=$HOME/Pictures/Wallpapers/mine
+
+case "${1:-}" in
+search)
+    shift
+    mkdir -p "$T"
+    find "$T" -type f -mtime +7 -delete
+    sorting=$([[ -n "$*" ]] && echo relevance || echo toplist)
+    curl -fsS --max-time 15 -G "$API/search" --data-urlencode "q=$*" \
+        -d purity=100 -d categories=111 -d atleast=1920x1080 -d sorting=$sorting |
+    jq -r '.data[] | [.id, .thumbs.large, .resolution] | @tsv' |
+    while IFS=$'\t' read -r id url res; do
+        [[ -s $T/$id.jpg ]] || curl -fsS --max-time 15 -o "$T/$id.jpg" "$url" &
+        echo "$T/$id.jpg	$id	wallhaven $id  $res"
+    done > "$T/.list"
+    wait
+    cat "$T/.list"
+    ;;
+get)
+    [[ ${2:-} =~ ^[a-z0-9]+$ ]] || { echo "bad id" >&2; exit 1; }
+    url=$(curl -fsS --max-time 15 "$API/w/$2" | jq -r .data.path)
+    out=$MINE/${url##*/}
+    if [[ ! -s $out ]]; then
+        curl -fsS --max-time 120 -o "$out.part" "$url" || { rm -f "$out.part"; exit 1; }
+        mv "$out.part" "$out"
+    fi
+    echo "$out"
+    ;;
+*) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

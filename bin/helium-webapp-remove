@@ -1,0 +1,14 @@
+#!/bin/bash
+# Remove a web app made by helium-webapp-install.  helium-webapp-remove <Name>   (no name = list them)
+APP_DIR="$HOME/.local/share/applications"
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+
+if [[ -z $1 ]]; then
+    rg -l '^X-Helium-Webapp=true' "$APP_DIR" --glob '*.desktop' 2>/dev/null | xargs -r -n1 basename | sed 's/\.desktop$//'
+    exit 0
+fi
+file="$APP_DIR/$1.desktop"
+rg -q '^X-Helium-Webapp=true' "$file" 2>/dev/null || { echo "No web app named '$1' (run without a name to list them)" >&2; exit 1; }
+icon=$(sed -n 's/^Icon=//p' "$file")
+rm -f "$file" "$ICON_DIR/$icon".*
+echo "Removed $1"

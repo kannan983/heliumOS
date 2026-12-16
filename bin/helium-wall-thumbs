@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# For the wallpaper carousel (Noctalia plugin helium/walls): makes 640x360 thumbnails of
+# ~/Pictures/Wallpapers/{mine,modes,omarchy} once, prints "thumb<TAB>path<TAB>name" per image.
+T=${XDG_CACHE_HOME:-$HOME/.cache}/helium/wall-thumbs
+mkdir -p "$T"
+fd -t f -e jpg -e jpeg -e png -e webp -e jxl . ~/Pictures/Wallpapers/{mine,modes,omarchy} | sort |
+while IFS= read -r f; do
+    t="$T/$(basename "$(dirname "$f")")__$(basename "${f%.*}").jpg"
+    [[ -s $t ]] || magick "$f[0]" -thumbnail 640x360^ -gravity center -extent 640x360 -quality 85 "$t" 2>/dev/null || continue
+    printf '%s\t%s\t%s\n' "$t" "$f" "${f#$HOME/Pictures/Wallpapers/}"
+done

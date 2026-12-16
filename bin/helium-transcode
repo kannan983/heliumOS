@@ -1,0 +1,20 @@
+#!/bin/bash
+# Shrink files for sharing; writes <name>-small.<ext> next to each one.
+#   video -> H.264 mp4, at most 1920 wide
+#   image -> jpg, at most 2560 px, quality 85
+set -euo pipefail
+
+[ $# -gt 0 ] || { echo "usage: helium-transcode FILE..." >&2; exit 1; }
+
+for f in "$@"; do
+    case "${f,,}" in
+        *.mp4|*.mov|*.mkv|*.webm|*.avi)
+            ffmpeg -hide_banner -loglevel warning -stats -i "$f" \
+                -vf "scale='min(1920,iw)':-2" -c:v libx264 -crf 28 -preset medium \
+                -c:a aac -b:a 128k -movflags +faststart "${f%.*}-small.mp4" ;;
+        *.png|*.jpg|*.jpeg|*.webp|*.heic|*.bmp|*.tiff)
+            magick "$f" -auto-orient -resize '2560x2560>' -quality 85 "${f%.*}-small.jpg" ;;
+        *) echo "skipped (unknown type): $f" >&2; continue ;;
+    esac
+    echo "done: $f"
+done

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Remind me later.
+#   helium-remind 20 stand up     -> notification in 20 minutes
+#   helium-remind                 -> asks in a dialog ("20 stand up")
+#   helium-remind list | clear    -> show / cancel pending reminders
+set -eu
+
+case "${1:-}" in
+    list)  systemctl --user list-timers 'helium-remind-*' --no-pager; exit 0 ;;
+    clear) systemctl --user stop 'helium-remind-*.timer'; echo "Reminders cleared"; exit 0 ;;
+esac
+
+if [ $# -ge 2 ]; then
+    min=$1; shift; msg=$*
+else
+    input=$(kdialog --title Reminder --inputbox "Minutes and message, e.g. 20 stand up") || exit 0
+    min=${input%% *}; msg=${input#* }
+fi
+
+case $min in
+    ''|*[!0-9]*) notify-send Reminder "Start with the minutes, e.g. 20 stand up"; exit 1 ;;
+esac
+
+systemd-run --user --quiet --on-active="${min}m" --unit="helium-remind-$(date +%s)" \
+    notify-send -u critical "Reminder" "$msg"
+notify-send "Reminder set" "In $min min: $msg"

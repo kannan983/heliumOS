@@ -1,0 +1,19 @@
+id = "helium/walls"
+name = "Wallpapers"
+version = "1.0.0"
+plugin_api = 22
+author = "helium"
+license = "GPL-3.0"
+icon = "photo"
+description = "Wallpaper carousel: Left/Right to browse, Enter sets it on all screens (colours stay), Shift+Enter also takes the colours from it. Tab = Wallhaven search and download."
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 1400
+height = 560
+placement = "floating"
+position = "center"
+open_near_click = false
+keyboard_focus = "exclusive"
+capture_keys = ["Left", "Right", "Return", "KP_Enter", "Shift+Return", "Shift+KP_Enter", "Tab", "Home", "End"]

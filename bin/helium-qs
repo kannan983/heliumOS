@@ -1,0 +1,8 @@
+#!/bin/sh
+# Talk to the helium Quickshell processes from any terminal, even one with a stale WAYLAND_DISPLAY
+# (herdr started under KDE):   helium-qs bar toggle flash     helium-qs orb menu
+# The orb is its own process (orb-shell.qml); everything else is the bar (shell.qml).
+if [ "${1:-}" = orb ]; then
+    exec qs ipc -p "$HOME/.config/quickshell/helium/orb-shell.qml" --any-display call "$@"
+fi
+exec qs ipc -c helium --any-display call "$@"

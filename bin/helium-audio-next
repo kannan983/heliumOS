@@ -1,0 +1,9 @@
+#!/bin/sh
+# Switch the default audio output to the next one and show which.
+set -eu
+
+cur=$(pactl get-default-sink)
+next=$(pactl list short sinks | cut -f2 | awk -v c="$cur" '{ a[NR] = $0; if ($0 == c) i = NR } END { print a[i % NR + 1] }')
+pactl set-default-sink "$next"
+name=$(pactl -f json list sinks | jq -r --arg n "$next" '.[] | select(.name == $n) | .description')
+noctalia msg notification-show "Audio output" "$name"

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Close every window first (so apps like Brave save their session), then log out / reboot / power off.
+# Usage: helium-session close|logout|reboot|poweroff
+set -eu
+
+case "${1:-}" in
+    close|logout|reboot|poweroff) ;;
+    *) echo "usage: helium-session close|logout|reboot|poweroff" >&2; exit 1 ;;
+esac
+
+hyprctl -j clients | jq -r '.[].address' | while read -r a; do
+    hyprctl dispatch "hl.dsp.window.close({ window = \"address:$a\" })" >/dev/null
+done
+
+# Give apps up to 5 s to close
+i=0
+while [ "$(hyprctl -j clients | jq length)" -gt 0 ] && [ $i -lt 10 ]; do
+    sleep 0.5
+    i=$((i + 1))
+done
+
+case "$1" in
+    logout)   hyprctl dispatch 'hl.dsp.exit()' >/dev/null ;;
+    reboot)   systemctl reboot ;;
+    poweroff) systemctl poweroff ;;
+esac

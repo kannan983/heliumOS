@@ -1,0 +1,19 @@
+#!/bin/bash
+# Software dimming for every screen (hyprsunset gamma; KDE-style, for the external monitor
+# whose DDC doesn't answer). The backlight keys still drive the laptop panel.
+#   helium-dim down | up | reset
+STEP=10 FLOOR=30   # never below 30%, so a screen can't go black
+
+cur=$(hyprctl hyprsunset gamma 2>/dev/null)
+[[ $cur =~ ^[0-9]+(\.[0-9]+)?$ ]] || { notify-send "Dimming" "hyprsunset is not running"; exit 1; }
+cur=$(printf '%.0f' "$cur")   # hyprsunset answers floats like 60.000004
+
+case $1 in
+  down)  new=$((cur - STEP)); ((new < FLOOR)) && new=$FLOOR ;;
+  up)    new=$((cur + STEP)); ((new > 100)) && new=100 ;;
+  reset) new=100 ;;
+  *) echo "usage: helium-dim down|up|reset" >&2; exit 1 ;;
+esac
+
+hyprctl hyprsunset gamma "$new" >/dev/null
+notify-send -h string:x-canonical-private-synchronous:helium-dim -t 1200 "Screen dimming" "$new%"

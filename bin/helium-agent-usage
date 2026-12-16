@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refresh AI coding-agent usage records for the Noctalia plugin helium/agents.
+# One JSON file per agent in ~/.local/state/helium/agents/, replaced only when the
+# collector succeeds. Extra args (--force) pass through to the collectors.
+set -u
+
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/helium/agents
+mkdir -p "$dir"
+
+for agent in claude codex; do
+    tmp=$(mktemp "$dir/.$agent.XXXXXX")
+    if "helium-agent-usage-$agent" "$@" >"$tmp" 2>/dev/null && jq -e .id "$tmp" >/dev/null 2>&1; then
+        mv "$tmp" "$dir/$agent.json"
+    else
+        rm -f "$tmp"
+    fi
+done

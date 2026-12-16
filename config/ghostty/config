@@ -1,0 +1,136 @@
+# This is the configuration file for Ghostty.
+#
+# This template file has been automatically created at the following
+# path since Ghostty couldn't find any existing config files on your system:
+#
+#   ~/.config/ghostty/config
+#
+# The template does not set any default options, since Ghostty ships
+# with sensible defaults for all options. Users should only need to set
+# options that they want to change from the default.
+#
+# Run `ghostty +show-config --default --docs` to view a list of
+# all available config options and their default values.
+#
+# Additionally, each config option is also explained in detail
+# on Ghostty's website, at https://ghostty.org/docs/config.
+#
+# Ghostty can reload the configuration while running by using the menu
+# options or the bound key (default: Command + Shift + comma on macOS and
+# Control + Shift + comma on other platforms). Not all config options can be
+# reloaded while running; some only apply to new windows and others may require
+# a full restart to take effect.
+
+# Config syntax crash course
+# ==========================
+# # The config file consists of simple key-value pairs,
+# # separated by equals signs.
+# font-family = Iosevka
+# window-padding-x = 2
+#
+# # Spacing around the equals sign does not matter.
+# # All of these are identical:
+# key=value
+# key= value
+# key =value
+# key = value
+#
+# # Any line beginning with a # is a comment. It's not possible to put
+# # a comment after a config option, since it would be interpreted as a
+# # part of the value. For example, this will have a value of "#123abc":
+# background = #123abc
+#
+# # Empty values are used to reset config keys to default.
+# key =
+#
+# # Some config options have unique syntaxes for their value,
+# # which is explained in the docs for that config option.
+# # Just for example:
+# resize-overlay-duration = 4s 200ms
+
+
+
+# ══════════════════════════════════════
+# PERFORMANCE (Integrated Graphics)
+# ══════════════════════════════════════
+gtk-single-instance = true
+scrollback-limit = 100000
+
+# ══════════════════════════════════════
+# FONT
+# ══════════════════════════════════════
+font-family = "JetBrains Mono"
+font-size = 13
+font-feature = calt
+font-feature = liga
+
+# ══════════════════════════════════════
+# APPEARANCE
+# ══════════════════════════════════════
+theme = noctalia
+window-padding-x = 10
+window-padding-y = 8
+cursor-style = block
+cursor-style-blink = true
+
+
+# ══════════════════════════════════════
+# MOUSE & CLIPBOARD
+# ══════════════════════════════════════
+copy-on-select = true
+link-url = true
+mouse-scroll-multiplier = precision:0.5,discrete:1
+
+#Shell
+
+shell-integration = zsh
+shell-integration-features = cursor,sudo,title,ssh-env,ssh-terminfo
+keybind = ctrl+shift+r=prompt_surface_title
+right-click-action = paste
+window-save-state = always
+
+# ══════════════════════════════════════
+# THEME & UI (Pure Black + No Title Bar)
+# ══════════════════════════════════════
+# Colors come from Noctalia (theme = noctalia below / themes/noctalia)
+# window-decoration = false
+background-opacity = 1.0
+
+# ══════════════════════════════════════
+# KEYBINDINGS (Tabs & Image Pasting)
+# ══════════════════════════════════════
+# Native Tab management
+keybind = ctrl+shift+t=new_tab
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+right=next_tab
+keybind = ctrl+shift+left=previous_tab
+
+# ══════════════════════════════════════
+# GHOSTTY CORE
+# ══════════════════════════════════════
+# REMOVE any "command = zmx" lines.
+# We want Ghostty to start a normal shell instantly.
+
+working-directory = previous
+
+
+# command = tmux attach -t Home || tmux new -s Home
+
+window-width = 180
+window-height = 55
+
+# new things
+
+keybind = ctrl+n=new_window
+keybind = ctrl+h=goto_split:left
+keybind = ctrl+j=goto_split:bottom
+keybind = ctrl+k=goto_split:top
+keybind = ctrl+l=goto_split:right
+keybind = ctrl+a>h=new_split:left
+keybind = ctrl+a>j=new_split:down
+keybind = ctrl+a>k=new_split:up
+keybind = ctrl+a>l=new_split:right
+keybind = ctrl+a>f=toggle_split_zoom
+keybind = ctrl+a>n=next_tab
+keybind = ctrl+a>p=previous_tab
+keybind = alt+r=reload_config

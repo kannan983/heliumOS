@@ -1,0 +1,14 @@
+#!/bin/sh
+# Unstick a service: helium-restart audio|bt|wifi|shell
+set -eu
+
+case "${1:-}" in
+    audio)        systemctl --user restart pipewire pipewire-pulse wireplumber ;;
+    bt|bluetooth) rfkill unblock bluetooth; pkexec systemctl restart bluetooth ;;
+    wifi)         nmcli radio wifi off; sleep 1; nmcli radio wifi on ;;
+    # Detached, because this is often run from inside Noctalia itself
+    shell)        echo 0 >"$XDG_RUNTIME_DIR/helium/awake" 2>/dev/null   # Noctalia's caffeine resets with it
+                  setsid -f sh -c 'pkill -x noctalia; sleep 1; hyprctl dispatch "hl.dsp.exec_cmd(\"noctalia\")" >/dev/null'; exit 0 ;;
+    *) echo "usage: helium-restart audio|bt|wifi|shell" >&2; exit 1 ;;
+esac
+notify-send "Restarted" "$1"

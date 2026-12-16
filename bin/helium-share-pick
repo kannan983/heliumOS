@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Screen-share picker for xdg-desktop-portal-hyprland (~/.config/hypr/xdph.conf). Opens the helium
+# picker (SharePicker.qml: workspaces / windows / screens) and waits for the choice; Esc / 30 s = cancel.
+# Bar not running: shares the monitor under the mouse without asking (the old behaviour).
+# Undo: delete xdph.conf, restart the portal.
+res=${XDG_RUNTIME_DIR:-/run/user/$UID}/helium/share-pick
+mkdir -p "${res%/*}"
+rm -f "$res"
+if qs -c helium ipc call share pick >/dev/null 2>&1; then
+    for _ in $(seq 350); do [[ -f $res ]] && break; sleep 0.1; done
+    r=$(cat "$res" 2>/dev/null); rm -f "$res"
+    if [[ $r == window:0x* ]]; then   # picker gives the Hyprland address; xdph wants its own handle
+        addr=$(( ${r#window:} )); r=
+        # XDPH_WINDOW_SHARING_LIST: <handle>[HC>]<class>[HT>]<title>[HE>]<address, decimal>[HA>]...
+        while IFS= read -r e; do
+            [[ ${e##*\[HE>\]} == "$addr" ]] && { r="window:${e%%\[HC>\]*}"; break; }
+        done <<< "${XDPH_WINDOW_SHARING_LIST//\[HA>\]/$'\n'}"
+    fi
+    [[ $r == screen:* || $r == window:* || $r == workspace-id:* ]] && { echo "[SELECTION]/$r"; exit 0; }
+    exit 1   # cancelled
+fi
+read -r cx cy < <(hyprctl cursorpos | tr -d ,)
+mon=$(hyprctl monitors -j | jq -r --argjson x "$cx" --argjson y "$cy" '
+  (map(select($x >= .x and $x < .x + (.width / .scale) and $y >= .y and $y < .y + (.height / .scale)))
+   + map(select(.focused)))[0].name')
+echo "[SELECTION]/screen:$mon"
