@@ -4,7 +4,7 @@ A complete, keyboard-driven Hyprland desktop for Fedora. One install script turn
 Fedora 44 into a finished desktop: its own top bar, lock screen, three work modes, themes and
 the small tools that a bare Hyprland is missing.
 
-![HeliumOS desktop](docs/screenshots/desktop.webp)
+![HeliumOS desktop](site/public/screens/desktop.webp)
 
 Home of the project: **https://git.linhex.com/kannan/heliumOS** (also on GitHub: github.com/kannan983/heliumOS).
 
@@ -47,11 +47,11 @@ Home of the project: **https://git.linhex.com/kannan/heliumOS** (also on GitHub:
 
 | Keybindings (Super+K) | Theme picker |
 |---|---|
-| ![Keybindings](docs/screenshots/keybindings.webp) | ![Themes](docs/screenshots/themes.webp) |
+| ![Keybindings](site/public/screens/keybindings.webp) | ![Themes](site/public/screens/themes.webp) |
 
 | Wallpaper carousel | Calendar |
 |---|---|
-| ![Wallpapers](docs/screenshots/wallpapers.webp) | ![Calendar](docs/screenshots/calendar.webp) |
+| ![Wallpapers](site/public/screens/wallpapers.webp) | ![Calendar](site/public/screens/calendar.webp) |
 
 ## Install
 
@@ -104,7 +104,7 @@ config/           hypr, quickshell/helium, noctalia, ghostty, btop, fontconfig, 
 plugins/          Noctalia plugins: keys, agents, themes, walls
 bin/              helium-* commands (installed to ~/.local/bin)
 sddm/helium/      optional login theme
-docs/screenshots/ the pictures above
+site/             website (helium.linhex.com); screenshots in site/public/screens/
 ```
 
 ## Licence

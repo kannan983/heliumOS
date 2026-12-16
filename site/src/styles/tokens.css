@@ -1,0 +1,56 @@
+/* HeliumOS tokens: the rice's colours (near-black, white, one orange) */
+:root {
+  /* paper: near-black, tinted toward the orange */
+  --color-paper:    oklch(14% 0.008 60);
+  --color-paper-2:  oklch(18% 0.010 60);
+  --color-paper-3:  oklch(23% 0.012 60);
+  /* ink */
+  --color-ink:      oklch(95% 0.006 70);
+  --color-ink-2:    oklch(82% 0.008 70);
+  --color-muted:    oklch(64% 0.010 70);
+  /* rules */
+  --color-rule:     oklch(30% 0.010 60);
+  --color-rule-2:   oklch(25% 0.010 60);
+  /* the one accent: the bar's orange */
+  --color-accent:     oklch(76% 0.150 58);
+  --color-accent-ink: oklch(18% 0.030 58);
+  --color-bloom:      oklch(76% 0.150 58 / 0.10);
+  --color-focus:      oklch(80% 0.150 58);
+
+  --font-display: "Geist Variable", ui-sans-serif, sans-serif;
+  --font-body:    "Geist Variable", ui-sans-serif, sans-serif;
+  --font-mono:    "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-xs:   0.8125rem;
+  --text-sm:   0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg:   1.25rem;
+  --text-xl:   1.625rem;
+  --text-2xl:  clamp(1.75rem, 2.4vw + 1rem, 2.5rem);
+  --text-display: clamp(2.75rem, 6vw + 1rem, 5.5rem);
+
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --rule-hair: 1px solid var(--color-rule);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-med: 220ms;
+
+  --measure: 62ch;
+  --page: 76rem;
+}

@@ -1,0 +1,219 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/site.css";
+
+const repo = "https://git.linhex.com/kannan/heliumOS";
+const github = "https://github.com/kannan983/heliumOS";
+const install = "git clone https://git.linhex.com/kannan/heliumOS.git && cd heliumOS && ./install.sh";
+const title = "HeliumOS: Hyprland, finished. A complete desktop for Fedora";
+const description =
+  "HeliumOS turns a plain Fedora 44 into a keyboard-driven Hyprland desktop: its own bar, lock screen, three work modes, themes and the small tools bare Hyprland leaves out.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href="https://helium.linhex.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0e0c0a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://helium.linhex.com/" />
+    <meta property="og:image" content="https://helium.linhex.com/screens/desktop.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <nav class="nav" aria-label="Main">
+      <a class="nav__mark" href="/">helium<span>OS</span></a>
+      <ul class="nav__links">
+        <li><a href="#tour">Tour</a></li>
+        <li><a href="#modes">Modes</a></li>
+        <li><a href={repo}>Source</a></li>
+        <li><a class="btn" href="#install">Install</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <header class="hero wrap">
+        <h1>Hyprland, <span>finished.</span></h1>
+        <p class="hero__lede">
+          HeliumOS turns a plain Fedora 44 into a keyboard-driven desktop: its own top bar, lock
+          screen, three work modes, themes, and the small tools a bare Hyprland leaves out. Ready on
+          the first login.
+        </p>
+        <div class="cmd">
+          <pre><code>{install}</code></pre>
+          <button class="btn btn--ghost copy" type="button" data-copy={install}>Copy</button>
+        </div>
+        <p class="hero__meta">Fedora 44 · Workstation or KDE · GPL-3.0</p>
+        <figure class="shot">
+          <img src="/screens/desktop.webp" width="2560" height="1440" fetchpriority="high"
+            alt="HeliumOS on a 1440p monitor: the top bar with workspaces, clock and status glyphs, a terminal with system information on the left and btop on the right." />
+          <figcaption>A 1440p monitor: the bar on top, system info and btop tiled below.</figcaption>
+        </figure>
+      </header>
+
+      <section class="section" id="tour" aria-labelledby="tour-h">
+        <div class="wrap">
+          <h2 id="tour-h">What you do with it</h2>
+          <p class="section__intro">Open it, press a key, change it. Everything below is one shortcut away.</p>
+
+          <div class="tour">
+            <article class="step step--narrow">
+              <div>
+                <h3>Every key on one sheet</h3>
+                <p>A searchable list of every keybinding, grouped by what they do. It is written from the
+                  config on every reload, so it never goes stale.</p>
+                <p class="step__keys"><kbd>Super</kbd> + <kbd>K</kbd></p>
+              </div>
+              <figure class="shot">
+                <img src="/screens/keybindings-panel.webp" width="980" height="862" loading="lazy"
+                  alt="The keybindings sheet: a search field, then keys and what they do, grouped into Apps and Noctalia." />
+                <figcaption>Type to filter: "screenshot", "mode", "lock".</figcaption>
+              </figure>
+            </article>
+
+            <article class="step">
+              <div>
+                <h3>Change the look in seconds</h3>
+                <p>24 palettes, including the Omarchy themes. The bar, window borders, terminal and btop
+                  follow the one you pick.</p>
+                <p class="step__keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></p>
+              </div>
+              <figure class="shot">
+                <img src="/screens/themes-panel.webp" width="1398" height="562" loading="lazy"
+                  alt="The theme picker: a filter field above a carousel of theme previews, the current one large in the middle." />
+                <figcaption>Arrow keys to browse, Enter to apply.</figcaption>
+              </figure>
+            </article>
+
+            <article class="step">
+              <div>
+                <h3>Wallpapers, with search</h3>
+                <p>Browse your own folder, or press Tab to search Wallhaven and download in place.
+                  Shift+Enter sets the wallpaper and builds a palette from it.</p>
+                <p class="step__keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Space</kbd></p>
+              </div>
+              <figure class="shot">
+                <img src="/screens/wallpapers-panel.webp" width="1398" height="562" loading="lazy"
+                  alt="The wallpaper carousel: a filter field above a large preview, with smaller wallpapers on both sides." />
+                <figcaption>One wallpaper per screen, remembered per mode.</figcaption>
+              </figure>
+            </article>
+
+            <article class="step step--narrow">
+              <div>
+                <h3>A calendar in the clock</h3>
+                <p>Click the date for the month with week numbers. Click the time for a world-clock globe
+                  that shows day and night.</p>
+              </div>
+              <figure class="shot">
+                <img src="/screens/calendar.webp" width="640" height="478" loading="lazy"
+                  alt="The calendar drop-down: December 2026 with week numbers and a bar showing how much of the year has passed." />
+                <figcaption>The year bar shows how much of it is gone.</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="modes" aria-labelledby="modes-h">
+        <div class="wrap">
+          <h2 id="modes-h">Three modes, thirty workspaces</h2>
+          <p class="section__intro">Each mode owns ten workspaces, its own colours, wallpaper and notification
+            rule. Switching is instant, and windows never move between modes.</p>
+          <div class="modes">
+            <div class="mode">
+              <h3>Office <kbd>Super+F1</kbd></h3>
+              <p>Your everyday theme, notifications on.</p>
+              <p class="mode__ws">workspaces 1-10</p>
+            </div>
+            <div class="mode">
+              <h3>DevOps <kbd>Super+F2</kbd></h3>
+              <p>Tokyo Night colours, Do Not Disturb on.</p>
+              <p class="mode__ws">workspaces 11-20</p>
+            </div>
+            <div class="mode">
+              <h3>Hacking <kbd>Super+F3</kbd></h3>
+              <p>A red palette, Do Not Disturb on.</p>
+              <p class="mode__ws">workspaces 21-30</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="box-h">
+        <div class="wrap">
+          <h2 id="box-h">Also in the box</h2>
+          <dl class="box">
+            <div><dt>Laptop and monitor</dt><dd>Workspaces 1-5 on the external screen, 6-10 on the laptop. Lid closed while docked turns the panel off.</dd></div>
+            <div><dt>Lock screen</dt><dd>Locks before sleep, plus a screensaver and idle screen-off.</dd></div>
+            <div><dt>Screenshots</dt><dd><kbd>Print</kbd> for a region, marked up in Satty, then pasted anywhere.</dd></div>
+            <div><dt>Web apps</dt><dd><code>helium-webapp-install &lt;url&gt;</code> puts any site in the launcher as its own app.</dd></div>
+            <div><dt>Screen sharing</dt><dd>A picker for whole workspaces, single windows or screens when a call asks.</dd></div>
+            <div><dt>AI agent usage</dt><dd>Claude Code and Codex limits in the bar.</dd></div>
+            <div><dt>X11 apps that misbehave</dt><dd>Toolbars and overlays that open as full windows (Zoom and friends) are floated automatically.</dd></div>
+            <div><dt>Small tools</dt><dd>Reminders, keep-awake, Wi-Fi as a QR code, software dimming, next audio output on one key.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section" id="install" aria-labelledby="install-h">
+        <div class="wrap">
+          <h2 id="install-h">Install</h2>
+          <ol class="steps">
+            <li>
+              <div>
+                <p>On Fedora 44, as your normal user:</p>
+                <div class="cmd">
+                  <pre><code>{install}</code></pre>
+                  <button class="btn btn--ghost copy" type="button" data-copy={install}>Copy</button>
+                </div>
+              </div>
+            </li>
+            <li><p>Log out and pick <strong>Hyprland</strong> on the login screen.</p></li>
+            <li><p>Press <kbd>Super</kbd> + <kbd>K</kbd> and look around.</p></li>
+          </ol>
+          <p class="note">The installer enables three COPR repositories (Hyprland, Quickshell, Ghostty), installs
+            the packages and copies the configs. Anything it replaces is moved to
+            <code>~/.local/share/helium/backup-&lt;date&gt;/</code> first, and your current desktop stays
+            selectable at login. COPR packages are built by their maintainers, not by Fedora.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p class="foot__line">Plain text in your home folder. Change anything.</p>
+        <p class="foot__meta">
+          <a href={repo}>git.linhex.com/kannan/heliumOS</a>
+          <a href={github}>GitHub mirror</a>
+          <span>GPL-3.0</span>
+          <span>Built on Hyprland, Noctalia and Quickshell</span>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+        b.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(b.dataset.copy ?? "");
+            b.textContent = "Copied";
+            b.dataset.state = "done";
+          } catch {
+            b.textContent = "Select and copy";
+          }
+          setTimeout(() => { b.textContent = "Copy"; delete b.dataset.state; }, 1600);
+        });
+      }
+    </script>
+  </body>
+</html>
